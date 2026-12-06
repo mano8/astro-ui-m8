@@ -15,6 +15,22 @@ differ from how the change would have been described on the day it shipped.
 
 ## [Unreleased]
 
+## [1.5.4] - 2026-12-06
+
+A patch that clears the dependency advisories and moves CI to the Node 26
+LTS baseline. There is no registry, block, recipe, export or peer-range
+change. `registry/r/*.json` changes only in its `astro-ui-m8-skin-version`
+stamps, which `build:registry` rewrites for every version.
+
+### Security
+
+- **`npm audit` clean.** The lock carried 17 advisories (1 critical, 5 high),
+  so `npm audit --audit-level=high` failed. `npm audit fix` (no `--force`)
+  moves them inside the existing ranges, lock only: among others `vite`
+  8.4.1, `undici` 8.14.1, `source-map-js` 1.3.0, and `vitest` 4.1.12 with
+  `@vitest/coverage-v8` 4.1.12 (the pair pin each other exactly). This
+  includes and supersedes Dependabot #22, #23 and #24.
+
 ### Fixed
 
 - **The dependency compatibility gate runs `npm ls` without a shell.**
@@ -23,8 +39,15 @@ differ from how the change would have been described on the day it shipped.
   (`spawn-shell-true`) flags. It now runs the npm that is running it, or the
   npm bundled beside this Node, through `process.execPath`.
   `tests/dependency-compat.test.ts` covers that path by running the gate
-  with `npm_execpath` removed. Neither file is in the published tarball, so
-  no release is owed. Byte-identical across the fleet's npm repositories.
+  with `npm_execpath` removed. Neither file is in the published tarball.
+  Byte-identical across the fleet's npm repositories.
+
+### CI
+
+- **Node 26.14.0 (Active LTS) is the baseline**, as in the other `@mano8`
+  plugins. The Quality, Security and coverage jobs and the npm publish run on
+  26.14.0; the test matrix is `22.23.4`, `24.x` and `26.14.0`, replacing
+  `22.13.0`, which the moved lock's engines no longer admit.
 
 ## [1.5.3] - 2026-09-27
 
